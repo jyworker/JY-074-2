@@ -45,6 +45,7 @@ import org.jfree.chart3d.data.xyz.XYZDataset;
 import org.jfree.chart3d.data.xyz.XYZSeriesCollection;
 import org.jfree.chart3d.internal.Args;
 import org.jfree.chart3d.legend.ColorScaleLegendBuilder;
+import org.jfree.chart3d.plot.BubblePlot3D;
 import org.jfree.chart3d.plot.CategoryPlot3D;
 import org.jfree.chart3d.plot.PiePlot3D;
 import org.jfree.chart3d.plot.XYZPlot;
@@ -54,6 +55,7 @@ import org.jfree.chart3d.renderer.category.CategoryRenderer3D;
 import org.jfree.chart3d.renderer.category.LineRenderer3D;
 import org.jfree.chart3d.renderer.category.StackedBarRenderer3D;
 import org.jfree.chart3d.renderer.xyz.BarXYZRenderer;
+import org.jfree.chart3d.renderer.xyz.BubbleRenderer;
 import org.jfree.chart3d.renderer.xyz.LineXYZRenderer;
 import org.jfree.chart3d.renderer.xyz.ScatterXYZRenderer;
 import org.jfree.chart3d.renderer.xyz.SurfaceRenderer;
@@ -422,5 +424,48 @@ public class Chart3DFactory {
         XYZRenderer renderer = new LineXYZRenderer();
         XYZPlot plot = new XYZPlot(dataset, renderer, xAxis, yAxis, zAxis);
         return new Chart3D(title, subtitle, plot);
+    }
+    
+    /**
+     * Creates and returns a 3D bubble chart based on the supplied dataset
+     * (containing one or more series of {@code (x, y, z)} values). Each 
+     * data point is rendered as a semi-transparent sphere where:
+     * <ul>
+     * <li>the sphere's center position is determined by {@code (x, y, z)}</li>
+     * <li>the sphere's radius is mapped from the z-value</li>
+     * <li>the sphere's color is mapped from the z-value using a 
+     *     {@link RainbowScale}</li>
+     * </ul>
+     * The chart returned by this method will be constructed with a 
+     * {@link BubblePlot3D} using a {@link BubbleRenderer} (so it is safe
+     * to cast the plot and/or renderer to customise attributes that are
+     * specific to those subclasses). The chart also includes a color scale
+     * legend via {@link ColorScaleLegendBuilder} to visualise the 
+     * z-value to color mapping.
+     * 
+     * @param title  the chart title ({@code null} permitted).
+     * @param subtitle  the chart subtitle ({@code null} permitted).
+     * @param dataset  the dataset ({@code null} not permitted).
+     * @param xAxisLabel  the x-axis label ({@code null} permitted).
+     * @param yAxisLabel  the y-axis label ({@code null} permitted).
+     * @param zAxisLabel  the z-axis label ({@code null} permitted).
+     * 
+     * @return The chart (never {@code null}).
+     * 
+     * @since 2.0
+     */
+    public static Chart3D createBubbleChart(String title, String subtitle, 
+            XYZDataset dataset, String xAxisLabel, String yAxisLabel, 
+            String zAxisLabel) {
+        NumberAxis3D xAxis = new NumberAxis3D(xAxisLabel);
+        NumberAxis3D yAxis = new NumberAxis3D(yAxisLabel);
+        yAxis.setTickLabelOrientation(LabelOrientation.PERPENDICULAR);
+        NumberAxis3D zAxis = new NumberAxis3D(zAxisLabel);
+        BubbleRenderer renderer = new BubbleRenderer();
+        BubblePlot3D plot = new BubblePlot3D(dataset, renderer, xAxis, yAxis, 
+                zAxis);
+        Chart3D chart = new Chart3D(title, subtitle, plot);
+        chart.setLegendBuilder(new ColorScaleLegendBuilder());
+        return chart;
     }
 }
